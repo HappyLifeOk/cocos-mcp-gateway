@@ -26,6 +26,8 @@ const T = {
   source: 'node-selector',
   refNode: 'node-selector',
   componentType: 'string',
+  assetMap: 'object',
+  fileIdMap: 'object',
   property: 'string|array',
   refType: 'string',
   refSubNode: 'any', // string | string[]
@@ -128,6 +130,8 @@ const SCHEMAS = {
   'set-richtext':            { required: ['node'],                                 optional: ['text', 'maxWidth', 'fontSize', 'lineHeight'] },
   'set-sprite':              { required: ['node'],                                 optional: ['sizeMode', 'type', 'grayscale', 'trim'] },
   'set-node-color':          { required: ['node'],                                 optional: ['r', 'g', 'b', 'a'] },
+  'remap-assets':             { required: ['assetMap'], optional: ['fileIdMap'] },
+  'unpack-nested-prefab':    { required: ['node'], optional: [] },
   'replace-nested-prefab':   { required: ['target', 'prefabUuid'],                 optional: ['clearOverrides'] },
   'add-nested-prefab':       { required: ['parent', 'prefabUuid'],                 optional: ['name', 'lpos'] },
   'add-spine-socket':        { required: ['node', 'path', 'target'],               optional: [] },

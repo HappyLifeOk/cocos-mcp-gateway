@@ -13,12 +13,10 @@
 var fs = require('fs');
 var path = require('path');
 
-// 延迟 require，避免 bin.js 加载时 cli 路径不对
-// __dirname = router/src/，cli 相对路径为 ../../cli/src/index.js
-var CLI_INDEX = path.resolve(__dirname, '../../cli/src/index.js');
+var resolveCliRoot = require('../../cli/src/cli-root.js').resolveCliRoot;
 
 function getCli() {
-    return require(CLI_INDEX);
+    return require(path.join(resolveCliRoot(), 'src', 'index.js'));
 }
 
 // ── 工具：绝对路径校验 ──────────────────────────────────────────
@@ -76,7 +74,7 @@ var OFFLINE_TOOLS = [
     {
         name: 'prefab_edit',
         description: '[offline] 不需要 Cocos 编辑器运行。声明式批量编辑 prefab 文件，全部 op 成功后一次性落盘。\n' +
-            '支持的 op.op 类型：set-position / set-label-text / set-sprite-frame / set-active / add-node / remove-node / clone-node / add-component / set-component-ref\n' +
+            '支持全局 cocos-mcp-cli 的 batch 操作。\n' +
             'op.node / op.parent / op.refNode 可以是节点名称字符串，或 { id: N } 按 __id__ 定位。',
         inputSchema: {
             type: 'object',

@@ -33,7 +33,7 @@ npm install -g git+https://gitee.com/Fu_Rao/cocos-mcp-gateway.git
 
 - `cocos-mcp-gateway`：启动全局 MCP Gateway。
 - `cocos-mcp-connect`：把 Editor Bridge 接入 Cocos Creator 3.8.x 项目。
-- `cocos-mcp-cli`：离线查询或修改 Prefab、Animation。
+- `cocos-mcp-cli`：离线查询和修改 Prefab、Animation 或修复图片 `.meta`。
 - `cocos-mcp-setup-claude`：为 Claude Code 注册 MCP 并安装 Skill。
 
 如果终端提示找不到命令，请重新打开终端，并确认 npm 的全局 bin 目录已经加入 `PATH`。
@@ -91,6 +91,8 @@ claude mcp list
 ```
 
 ## 3. 接入 Cocos Creator 项目
+
+项目安装产物只包含 Editor Bridge。Prefab、动画和图片 `.meta` 的离线操作由全局 `cocos-mcp-cli` 提供。
 
 如果项目里已经有新版 `extensions/cc-3-8-x-mcp`，跳过这一步。
 

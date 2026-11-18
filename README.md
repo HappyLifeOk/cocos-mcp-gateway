@@ -24,9 +24,9 @@ Gateway。它是系统中唯一的 MCP Server，负责多项目发现、工具�
 ## 目录
 
 - `runtime/`：全局 MCP Gateway 与离线 `cocos-mcp-cli`
-- `extension/`：供新 Cocos 项目安装的 Editor Bridge 扩展快照（不含 `mcp-sdk`）
-- `scripts/connect-project.js`：把扩展接入新项目，不覆盖已有扩展
-- `scripts/sync-runtime.js`：从扩展源码同步 Gateway runtime、CLI 和扩展快照
+- `extension/`：供新 Cocos 项目安装的 Editor Bridge 快照。Gateway 和 CLI 在 `runtime/` 单独分发
+- `scripts/connect-project.js`：把 Editor Bridge 接入新项目，保留已有扩展
+- `scripts/sync-runtime.js`：分别同步全局 runtime 和项目 Editor Bridge 快照
 - `skills/`：Codex 与 Claude 共用的项目绑定和操作规则
 
 ## 常用命令
@@ -44,6 +44,18 @@ cocos-mcp-cli query /absolute/path/to/file.prefab --selector tree
 # 从扩展源码更新共享快照
 node scripts/sync-runtime.js /path/to/cc-3-8-x-mcp
 ```
+
+## 本地关联 CLI 源码
+
+让终端的 `cocos-mcp-cli` 和 Gateway 离线工具使用扩展工作树中的 `cli/`：
+
+```bash
+node scripts/link-cli-source.js /path/to/cc-3-8-x-mcp
+```
+
+链接只作用于当前 Gateway 工作区。CLI 命令每次启动都会读关联的源码，已运行的 Gateway 在修改源码后需要重连。项目安装产物仍是独立的 Editor Bridge，发布包自带 CLI。
+
+执行 `node scripts/link-cli-source.js --unlink` 后改回随包版本。
 
 ## 客户端入口
 
@@ -63,7 +75,7 @@ Claude Code 的个人 Skill 目录。后续再次运行只更新由 Gateway 管�
 和进程级随机鉴权 token。客户端永远只连接 Gateway，不能直接连接 `/bridge`。
 
 不同开发者可以把全局仓和 Cocos 项目放在任意目录；安装时由 npm/客户端配置解析
-本机实际路径，项目代码和构建流程始终只依赖项目内扩展。
+本机实际路径，项目里的 Editor Bridge 只依赖 Creator。离线编辑使用全局的 `cocos-mcp-cli`。
 
 ## 0.3 新架构
 
@@ -96,7 +108,7 @@ Codex / Claude Code / 其他 MCP 客户端
 | 对比项 | 旧架构 | 0.3 新架构 | 实际收益 |
 |---|---|---|---|
 | MCP Server | 每个 Cocos 项目扩展各运行一套 | 只有全局 Gateway 运行 MCP Server | 客户端只维护一个稳定入口 |
-| 项目扩展职责 | 同时处理 MCP、HTTP、Editor.Message | 只提供 Editor Bridge 与离线 CLI | 代码边界更清楚，编辑器侧更轻 |
+| 项目扩展职责 | 同时处理 MCP、HTTP、Editor.Message | 只提供 Editor Bridge | 代码边界更清楚，编辑器侧更轻 |
 | 共享依赖 | 每个项目携带 `universal-mcp-sdk` 子库 | SDK 已从运行链路移除 | 不再需要初始化、同步或排查嵌套子库 |
 | 多项目发现 | Gateway 仍需与每个项目级 MCP Server 握手 | Gateway 直接发现并探测私有 Bridge | 少一层重复协议，聚合链路更直接 |
 | 本机安全 | 项目 MCP endpoint 容易被当作客户端入口 | Bridge 仅限 loopback、随机 token、严格协议版本 | 降低误接入和本机跨进程误调用风险 |

@@ -78,9 +78,3 @@ test('initialize 返回跨平台 Gateway instructions', async () => {
   assert.match(response.result.instructions, /dry-run/);
   assert.match(response.result.instructions, /不得用 force 绕过保护/);
 });
-
-test('runtime 与扩展快照中的 Gateway router 保持一致', () => {
-  const runtime = fs.readFileSync(path.join(root, 'runtime', 'router', 'bin.js'));
-  const snapshot = fs.readFileSync(path.join(root, 'extension', 'router', 'bin.js'));
-  assert.deepEqual(snapshot, runtime);
-});

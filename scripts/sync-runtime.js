@@ -3,6 +3,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { copyEditorBridge, hasEditorBridge } = require('./copy-editor-bridge.js');
 
 function fail(message) {
   process.stderr.write(`Error: ${message}\n`);
@@ -24,6 +25,10 @@ if (!fs.existsSync(path.join(source, 'cli', 'bin', 'cocos-mcp-cli.js'))) {
   fail(`不是有效的扩展目录，缺少 cli/bin/cocos-mcp-cli.js: ${source}`);
 }
 
+if (!hasEditorBridge(source)) {
+  fail(`Editor Bridge 源码不完整: ${source}`);
+}
+
 for (const name of ['router', 'cli']) {
   const from = path.join(source, name);
   const to = path.join(pluginRoot, 'runtime', name);
@@ -38,13 +43,7 @@ for (const name of ['router', 'cli']) {
 
 const extensionTarget = path.join(pluginRoot, 'extension');
 fs.rmSync(extensionTarget, { recursive: true, force: true });
-fs.cpSync(source, extensionTarget, {
-  recursive: true,
-  filter(item) {
-    const name = path.basename(item);
-    return name !== '.git' && name !== '.gitmodules' && name !== 'mcp-sdk' && name !== 'test';
-  },
-});
+copyEditorBridge(source, extensionTarget);
 
 for (const name of ['LICENSE']) {
   const from = path.join(source, name);

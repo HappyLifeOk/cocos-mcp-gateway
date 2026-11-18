@@ -3,6 +3,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { copyEditorBridge, hasEditorBridge } = require('./copy-editor-bridge.js');
 
 function fail(message) {
   process.stderr.write(`Error: ${message}\n`);
@@ -58,8 +59,7 @@ function findInstalledExtension() {
   return '';
 }
 
-if (!fs.existsSync(path.join(snapshot, 'package.json')) ||
-    !fs.existsSync(path.join(snapshot, 'main.js'))) {
+if (!hasEditorBridge(snapshot)) {
   fail(`共享扩展快照不完整: ${snapshot}`);
 }
 
@@ -77,13 +77,13 @@ if (fs.existsSync(target)) {
 }
 
 if (dryRun) {
-  process.stdout.write(`[dry-run] 将安装项目扩展:\n  ${snapshot}\n  -> ${target}\n`);
+  process.stdout.write(`[dry-run] 将安装项目 Editor Bridge:\n  ${snapshot}\n  -> ${target}\n`);
   process.exit(0);
 }
 
 fs.mkdirSync(path.dirname(target), { recursive: true });
-fs.cpSync(snapshot, target, { recursive: true, errorOnExist: true });
+copyEditorBridge(snapshot, target);
 process.stdout.write(
-  `已接入 Cocos MCP 项目扩展:\n  ${target}\n` +
+  `已接入 Cocos MCP 项目 Editor Bridge:\n  ${target}\n` +
   '请打开或重启该项目的 Cocos Creator，等待扩展写入全局注册表。\n'
 );
